@@ -77,6 +77,20 @@ teardown() { rm -rf "$TMP"; }
     [[ "$output" == *"$TMP/cmdsub.yml:4: run value embeds command substitution"* ]]
 }
 
+@test "a command substitution nested in a parameter expansion is a finding" {
+    printf '%s\n' 'pre-commit:' '  commands:' '    indexed:' '      run: tool ${items[$(printf 0)]}' '      timeout: 30s' >"$TMP/nested.yml"
+    run bash "$SCRIPT" "$TMP/nested.yml"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"$TMP/nested.yml:4: run value embeds command substitution"* ]]
+}
+
+@test "a backtick nested in a parameter expansion is a finding" {
+    printf '%s\n' 'pre-commit:' '  commands:' '    indexed:' '      run: tool ${items[`printf 0`]}' '      timeout: 30s' >"$TMP/backtick.yml"
+    run bash "$SCRIPT" "$TMP/backtick.yml"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"$TMP/backtick.yml:4: run value embeds command substitution"* ]]
+}
+
 @test "a trailing comment after a clean run value is not a finding" {
     printf '%s\n' 'pre-commit:' '  commands:' '    noted:' '      run: tool # runs the whole tree' '      timeout: 30s' >"$TMP/comment.yml"
     run bash "$SCRIPT" "$TMP/comment.yml"
