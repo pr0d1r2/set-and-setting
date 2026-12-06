@@ -19,10 +19,12 @@ pre-commit:
       timeout: 30s
     markdownlint:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_TIMEOUT:-30} lefthook-markdownlint {staged_files}
+      run: lefthook-markdownlint {staged_files}
+      timeout: 30s
     markdownlint-agentic:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_AGENTIC_TIMEOUT:-30} lefthook-markdownlint-agentic {staged_files}
+      run: lefthook-markdownlint-agentic {staged_files}
+      timeout: 30s
 
 pre-push:
   commands:
@@ -32,7 +34,9 @@ pre-push:
       timeout: 30s
     markdownlint:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_TIMEOUT:-30} lefthook-markdownlint {push_files}
+      run: lefthook-markdownlint {push_files}
+      timeout: 30s
     markdownlint-agentic:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_AGENTIC_TIMEOUT:-30} lefthook-markdownlint-agentic {push_files}
+      run: lefthook-markdownlint-agentic {push_files}
+      timeout: 30s

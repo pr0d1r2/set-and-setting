@@ -2,4 +2,5 @@ pre-commit:
   commands:
     gawk-lint:
       glob: "*.awk"
-      run: timeout ${LEFTHOOK_GAWK_LINT_TIMEOUT:-30} lefthook-gawk-lint {staged_files}
+      run: lefthook-gawk-lint {staged_files}
+      timeout: 30s
