@@ -2,4 +2,5 @@ pre-commit:
   commands:
     xmllint:
       glob: "*.xml"
-      run: timeout ${LEFTHOOK_XMLLINT_TIMEOUT:-30} nix-lefthook-xmllint {staged_files}
+      run: nix-lefthook-xmllint {staged_files}
+      timeout: 30s
