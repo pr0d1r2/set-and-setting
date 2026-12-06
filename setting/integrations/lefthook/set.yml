@@ -3,9 +3,7 @@ pre-commit:
   commands:
     rekall-check:
       glob: "{set/skills/**,.rekall/**}"
-      run: >
-        if command -v rekall >/dev/null 2>&1; then rekall check;
-        else echo "lefthook SKIPPED rekall check -- not on PATH"; fi
+      run: lefthook-rekall-check
       timeout: 60s
     rekall-gnu-sed:
       glob: "*.{sh,bash,nix,yml,yaml}"
@@ -32,9 +30,7 @@ pre-push:
   commands:
     rekall-check:
       glob: "{set/skills/**,.rekall/**}"
-      run: >
-        if command -v rekall >/dev/null 2>&1; then rekall check;
-        else echo "lefthook SKIPPED rekall check -- not on PATH"; fi
+      run: lefthook-rekall-check
       timeout: 60s
     rekall-gnu-sed:
       glob: "*.{sh,bash,nix,yml,yaml}"

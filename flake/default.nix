@@ -574,6 +574,11 @@ let
         (localLint "lefthook-skill-size-check" ../lib/skill-size-check.sh)
         (localRefLint "lefthook-ref-resolve-check" ../lib/ref-resolve-check.sh)
         (localRefLint "lefthook-bundle-content-check" ../lib/bundle-content-check.sh)
+        (pkgs.writeShellApplication {
+          name = "lefthook-rekall-check";
+          runtimeInputs = [ pkgs.coreutils ];
+          text = builtins.readFile ../lib/rekall-check.sh;
+        })
       ];
       # withLibraries (batsWithLibrariesFor): plain bats has no bats-support,
       # bats-assert or bats-file, see B92.
@@ -607,6 +612,15 @@ let
                 "${nix-lefthook-tdd-order-bats-src}/spec-path-for-file.sh"
               ]
               (builtins.readFile "${nix-lefthook-tdd-order-bats-src}/lefthook-tdd-order-bats.sh");
+        })
+        (pkgs.writeShellApplication {
+          name = "lefthook-tdd-order-bats-runner";
+          runtimeInputs = [
+            pkgs.coreutils
+            pkgs.git
+            pkgs.gnugrep
+          ];
+          text = builtins.readFile ../lib/tdd-order-bats-runner.sh;
         })
       ];
     };

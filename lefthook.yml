@@ -26,7 +26,8 @@ pre-commit:
       timeout: 30s
     nix-flake-check:
       glob: "*.nix"
-      run: timeout ${LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-600} nix flake check --option accept-flake-config false
+      run: nix flake check --option accept-flake-config false
+      timeout: 600s
     fragment-lint-output:
       glob: "*.{yml,yaml}"
       run: lefthook-fragment-lint-output {staged_files}
@@ -37,18 +38,19 @@ pre-commit:
       timeout: 30s
     actionlint:
       glob: ".github/workflows/*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_ACTIONLINT_TIMEOUT:-30} lefthook-actionlint {staged_files}
+      run: lefthook-actionlint {staged_files}
+      timeout: 30s
     ci-lint-token:
       glob: "{flake.nix,.github/workflows/*.{yml,yaml}}"
-      run: timeout ${LEFTHOOK_CI_LINT_TOKEN_TIMEOUT:-30} lefthook-ci-lint-token {staged_files}
+      run: lefthook-ci-lint-token {staged_files}
       timeout: 30s
     ci-lint-qemu-order:
       glob: ".github/workflows/*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_CI_LINT_QEMU_ORDER_TIMEOUT:-30} lefthook-ci-lint-qemu-order {staged_files}
+      run: lefthook-ci-lint-qemu-order {staged_files}
       timeout: 30s
     ci-lint-sha:
       glob: ".github/workflows/*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_CI_LINT_SHA_TIMEOUT:-30} lefthook-ci-lint-sha {staged_files}
+      run: lefthook-ci-lint-sha {staged_files}
       timeout: 30s
     nixfmt:
       glob: "*.nix"
@@ -97,7 +99,8 @@ pre-commit:
     unicode-lint:
       glob: "*"
       exclude: '\.(gif|png|jpg|jpeg|ico|webp|bmp|tiff|pdf|woff2?|ttf|eot|mp[34]|wav|ogg|zip|gz|tar|iso)$'
-      run: timeout ${LEFTHOOK_UNICODE_LINT_TIMEOUT:-90} lefthook-unicode-lint {staged_files}
+      run: lefthook-unicode-lint {staged_files}
+      timeout: 90s
     lint-arch-diagram:
       glob: "README.md"
       run: lefthook-lint-arch-diagram {staged_files}
@@ -112,21 +115,23 @@ pre-commit:
       timeout: 30s
     markdownlint:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_TIMEOUT:-30} lefthook-markdownlint {staged_files}
+      run: lefthook-markdownlint {staged_files}
+      timeout: 30s
     markdownlint-agentic:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_AGENTIC_TIMEOUT:-30} lefthook-markdownlint-agentic {staged_files}
+      run: lefthook-markdownlint-agentic {staged_files}
+      timeout: 30s
     yamllint:
       glob: "*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_YAMLLINT_TIMEOUT:-30} lefthook-yamllint {staged_files}
+      run: lefthook-yamllint {staged_files}
+      timeout: 30s
     taplo:
       glob: "*.toml"
-      run: timeout ${LEFTHOOK_TAPLO_TIMEOUT:-30} lefthook-taplo {staged_files}
+      run: lefthook-taplo {staged_files}
+      timeout: 30s
     rekall-check:
       glob: "{set/skills/**,.rekall/**}"
-      run: >
-        if command -v rekall >/dev/null 2>&1; then rekall check;
-        else echo "lefthook SKIPPED rekall check -- not on PATH"; fi
+      run: lefthook-rekall-check
       timeout: 60s
     rekall-gnu-sed:
       glob: "*.{sh,bash,nix,yml,yaml}"
@@ -152,7 +157,8 @@ pre-commit:
 pre-push:
   commands:
     linter-coverage:
-      run: timeout ${LEFTHOOK_LINTER_COVERAGE_FULL_TIMEOUT:-30} lefthook-linter-coverage-full
+      run: lefthook-linter-coverage-full
+      timeout: 30s
     nix-flake-check:
       # NO glob. `nix flake check` validates the WHOLE tree -- markdown, YAML,
       # shell, dictionaries, the emitted lefthook config -- so gating it on
@@ -161,21 +167,23 @@ pre-push:
       # the changes least likely to be suspected: a config edit, a doc, a
       # fragment. Pre-commit keeps the glob; this is the gate before the push,
       # and it costs what CI costs.
-      run: timeout ${LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-600} nix flake check --option accept-flake-config false
+      run: nix flake check --option accept-flake-config false
+      timeout: 600s
     actionlint:
       glob: ".github/workflows/*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_ACTIONLINT_TIMEOUT:-30} lefthook-actionlint {push_files}
+      run: lefthook-actionlint {push_files}
+      timeout: 30s
     ci-lint-token:
       glob: "{flake.nix,.github/workflows/*.{yml,yaml}}"
-      run: timeout ${LEFTHOOK_CI_LINT_TOKEN_TIMEOUT:-30} lefthook-ci-lint-token {push_files}
+      run: lefthook-ci-lint-token {push_files}
       timeout: 30s
     ci-lint-qemu-order:
       glob: ".github/workflows/*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_CI_LINT_QEMU_ORDER_TIMEOUT:-30} lefthook-ci-lint-qemu-order {push_files}
+      run: lefthook-ci-lint-qemu-order {push_files}
       timeout: 30s
     ci-lint-sha:
       glob: ".github/workflows/*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_CI_LINT_SHA_TIMEOUT:-30} lefthook-ci-lint-sha {push_files}
+      run: lefthook-ci-lint-sha {push_files}
       timeout: 30s
     nixfmt:
       glob: "*.nix"
@@ -223,35 +231,38 @@ pre-push:
       timeout: 2m
     bats-parse:
       glob: "**/*.bats"
-      run: timeout ${LEFTHOOK_BATS_PARSE_TIMEOUT:-60} lefthook-bats-parse {push_files}
+      run: lefthook-bats-parse {push_files}
+      timeout: 60s
     bats-unit:
       glob: "**/*.bats"
-      run: LEFTHOOK_BATS_UNIT_JOBS=1 timeout ${LEFTHOOK_BATS_UNIT_TIMEOUT:-900} lefthook-bats-unit
+      run: LEFTHOOK_BATS_UNIT_JOBS=1 lefthook-bats-unit
+      timeout: 900s
     tdd-order-bats:
-      run: >-
-        LEFTHOOK_TDD_SPEC_DIR="${LEFTHOOK_TDD_SPEC_DIR:-$(git ls-files -- tests/unit/ | grep -qE '\.bats$' && printf tests/unit || printf tests)}"
-        timeout ${LEFTHOOK_TDD_ORDER_TIMEOUT:-30} lefthook-tdd-order-bats
+      run: lefthook-tdd-order-bats-runner
+      timeout: 30s
     lint-arch-diagram:
       glob: "README.md"
       run: lefthook-lint-arch-diagram {push_files}
       timeout: 30s
     markdownlint:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_TIMEOUT:-30} lefthook-markdownlint {push_files}
+      run: lefthook-markdownlint {push_files}
+      timeout: 30s
     markdownlint-agentic:
       glob: "*.md"
-      run: timeout ${LEFTHOOK_MARKDOWNLINT_AGENTIC_TIMEOUT:-30} lefthook-markdownlint-agentic {push_files}
+      run: lefthook-markdownlint-agentic {push_files}
+      timeout: 30s
     yamllint:
       glob: "*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_YAMLLINT_TIMEOUT:-30} lefthook-yamllint {push_files}
+      run: lefthook-yamllint {push_files}
+      timeout: 30s
     taplo:
       glob: "*.toml"
-      run: timeout ${LEFTHOOK_TAPLO_TIMEOUT:-30} lefthook-taplo {push_files}
+      run: lefthook-taplo {push_files}
+      timeout: 30s
     rekall-check:
       glob: "{set/skills/**,.rekall/**}"
-      run: >
-        if command -v rekall >/dev/null 2>&1; then rekall check;
-        else echo "lefthook SKIPPED rekall check -- not on PATH"; fi
+      run: lefthook-rekall-check
       timeout: 60s
     rekall-gnu-sed:
       glob: "*.{sh,bash,nix,yml,yaml}"

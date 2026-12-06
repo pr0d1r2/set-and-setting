@@ -6,10 +6,12 @@ pre-commit:
   commands:
     yamllint:
       glob: "*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_YAMLLINT_TIMEOUT:-30} lefthook-yamllint {staged_files}
+      run: lefthook-yamllint {staged_files}
+      timeout: 30s
 
 pre-push:
   commands:
     yamllint:
       glob: "*.{yml,yaml}"
-      run: timeout ${LEFTHOOK_YAMLLINT_TIMEOUT:-30} lefthook-yamllint {push_files}
+      run: lefthook-yamllint {push_files}
+      timeout: 30s
