@@ -71,7 +71,7 @@ teardown() { rm -rf "$TMP"; }
 }
 
 @test "a command substitution in a run value is a finding" {
-    printf '%s\n' 'pre-commit:' '  commands:' '    counted:' '      run: tool $(git ls-files | wc -l)' '      timeout: 30s' >"$TMP/cmdsub.yml"
+    printf '%s\n' 'pre-commit:' '  commands:' '    counted:' '      run: tool $(uname -s)' '      timeout: 30s' >"$TMP/cmdsub.yml"
     run bash "$SCRIPT" "$TMP/cmdsub.yml"
     [ "$status" -eq 1 ]
     [[ "$output" == *"$TMP/cmdsub.yml:4: run value embeds command substitution"* ]]
