@@ -34,12 +34,26 @@ for path in "$@"; do
     }
     # Scans the inside of a ${...} parameter expansion for the operators that
     # embed logic: default values, assignments, alternate values, tests, and
-    # substrings. A leading # is the length form, which carries no logic.
-    function scan_brace(text, j,   c) {
+    # substrings, plus a nested command substitution. A leading # is the length
+    # form, which carries no logic.
+    function scan_brace(text, j,   c, cc, pd) {
       if (substr(text, j, 1) == "#") j++
       while (j <= length(text)) {
         c = substr(text, j, 1)
         if (c == "}") return j
+        if (c == "$" && substr(text, j + 1, 1) == "(") {
+          report("command substitution")
+          pd = 1
+          j += 2
+          while (j <= length(text) && pd > 0) {
+            cc = substr(text, j, 1)
+            if (cc == "(") pd++
+            else if (cc == ")") pd--
+            j++
+          }
+          continue
+        }
+        if (c == "`") report("command substitution")
         if (c ~ /[:-=+?]/) report("a default-value expression")
         j++
       }
