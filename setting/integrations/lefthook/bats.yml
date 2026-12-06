@@ -8,11 +8,12 @@ pre-push:
   commands:
     bats-parse:
       glob: "**/*.bats"
-      run: timeout ${LEFTHOOK_BATS_PARSE_TIMEOUT:-60} lefthook-bats-parse {push_files}
+      run: lefthook-bats-parse {push_files}
+      timeout: 60s
     bats-unit:
       glob: "**/*.bats"
-      run: LEFTHOOK_BATS_UNIT_JOBS=1 timeout ${LEFTHOOK_BATS_UNIT_TIMEOUT:-900} lefthook-bats-unit
+      run: LEFTHOOK_BATS_UNIT_JOBS=1 lefthook-bats-unit
+      timeout: 900s
     tdd-order-bats:
-      run: >-
-        LEFTHOOK_TDD_SPEC_DIR="${LEFTHOOK_TDD_SPEC_DIR:-$(git ls-files -- tests/unit/ | grep -qE '\.bats$' && printf tests/unit || printf tests)}"
-        timeout ${LEFTHOOK_TDD_ORDER_TIMEOUT:-30} lefthook-tdd-order-bats
+      run: lefthook-tdd-order-bats-runner
+      timeout: 30s

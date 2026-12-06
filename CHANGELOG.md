@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Extract the logic the lefthook fragments carried in `run:` fields. The
+  `timeout ${LEFTHOOK_*_TIMEOUT:-N}` prefixes became lefthook `timeout:` keys
+  (override them through lefthook-local.yml), and the set fragment's
+  skip-if-absent conditional and the bats fragment's spec-dir computation
+  moved into the `lefthook-rekall-check` and `lefthook-tdd-order-bats-runner`
+  wrappers, so `set/skills/lefthook/logicless.md` holds across the fragments.
+
 - Make the migrate specs independent of the host `nixfmt` (B122, #642).
   `lib/migrate.sh` formats its output with `nixfmt` when it is on `PATH`, so
   six specs passed in the CI sandbox and failed in `nix develop` and pre-push.

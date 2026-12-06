@@ -5,10 +5,12 @@ pre-commit:
   commands:
     taplo:
       glob: "*.toml"
-      run: timeout ${LEFTHOOK_TAPLO_TIMEOUT:-30} lefthook-taplo {staged_files}
+      run: lefthook-taplo {staged_files}
+      timeout: 30s
 
 pre-push:
   commands:
     taplo:
       glob: "*.toml"
-      run: timeout ${LEFTHOOK_TAPLO_TIMEOUT:-30} lefthook-taplo {push_files}
+      run: lefthook-taplo {push_files}
+      timeout: 30s
