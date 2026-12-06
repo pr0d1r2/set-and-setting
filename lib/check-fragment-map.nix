@@ -64,6 +64,7 @@ in
       "namespace-limit"
       "fragment-lint-output"
       "fragment-lint-timeout"
+      "fragment-lint-logicless"
     ];
     nix = [
       "flake-manifest"
@@ -253,6 +254,7 @@ in
       "ci-lint-sha"
       "fragment-lint-output"
       "fragment-lint-timeout"
+      "fragment-lint-logicless"
     ];
     yaml = [
       "yamllint"
@@ -260,6 +262,7 @@ in
       "lint-noexec"
       "fragment-lint-output"
       "fragment-lint-timeout"
+      "fragment-lint-logicless"
     ];
     toml = [ "taplo" ];
     justfile = [
