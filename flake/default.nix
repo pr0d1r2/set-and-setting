@@ -438,6 +438,7 @@ let
         (localLint "lefthook-namespace-limit" ../lib/lint-namespace-limit.sh)
         (localLint "lefthook-fragment-lint-output" ../lib/fragment-lint-output.sh)
         (localLint "lefthook-fragment-lint-timeout" ../lib/fragment-lint-timeout.sh)
+        (localLint "lefthook-fragment-lint-logicless" ../lib/fragment-lint-logicless.sh)
         (w "lefthook-commit-msg-lint" nix-lefthook-commit-msg-lint-src {
           runtimeInputs = [
             pkgs.coreutils

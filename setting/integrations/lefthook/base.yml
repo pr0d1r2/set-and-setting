@@ -39,6 +39,10 @@ pre-commit:
       glob: "setting/integrations/lefthook/*.{yml,yaml}"
       run: lefthook-fragment-lint-timeout {staged_files}
       timeout: 30s
+    fragment-lint-logicless:
+      glob: "setting/integrations/lefthook/*.{yml,yaml}"
+      run: lefthook-fragment-lint-logicless {staged_files}
+      timeout: 30s
 
 pre-push:
   commands:
