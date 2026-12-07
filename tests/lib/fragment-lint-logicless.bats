@@ -70,6 +70,13 @@ teardown() { rm -rf "$TMP"; }
     [[ "$output" == *"$TMP/default.yml:4: run value embeds a default-value expression"* ]]
 }
 
+@test "a bare-hyphen default-value expression in a run value is a finding" {
+    printf '%s\n' 'pre-commit:' '  commands:' '    wrapped:' '      run: tool ${LEFTHOOK_LINT_TIMEOUT-30}' '      timeout: 30s' >"$TMP/bare-default.yml"
+    run bash "$SCRIPT" "$TMP/bare-default.yml"
+    [ "$status" -eq 1 ]
+    [[ "$output" == *"$TMP/bare-default.yml:4: run value embeds a default-value expression"* ]]
+}
+
 @test "a command substitution in a run value is a finding" {
     printf '%s\n' 'pre-commit:' '  commands:' '    counted:' '      run: tool $(uname -s)' '      timeout: 30s' >"$TMP/cmdsub.yml"
     run bash "$SCRIPT" "$TMP/cmdsub.yml"
