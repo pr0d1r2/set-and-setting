@@ -54,7 +54,7 @@ for path in "$@"; do
           continue
         }
         if (c == "`") report("command substitution")
-        if (c ~ /[:-=+?]/) report("a default-value expression")
+        if (c ~ /[-:=+?]/) report("a default-value expression")
         j++
       }
       return j
