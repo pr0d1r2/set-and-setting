@@ -172,7 +172,8 @@ teardown() {
     echo "$precommit_section" | grep -q 'nix-flake-check:'
     echo "$precommit_section" | grep -Fq 'glob: "*.nix"'
     echo "$prepush_section" | grep -q 'nix-flake-check:'
-    echo "$prepush_section" | grep -Fq 'run: timeout ${LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-600} nix flake check --option accept-flake-config false'
+    echo "$prepush_section" | grep -Fq 'run: nix flake check --option accept-flake-config false'
+    echo "$prepush_section" | grep -Fq 'timeout: 600s'
 }
 
 @test "both flake-check hooks disable interactive flake configuration prompts" {
@@ -202,31 +203,25 @@ teardown() {
     run ! grep -q 'bash lib/lint-\(namespace-limit\|ledger-ids\)\.sh' "$out/lefthook.yml"
 }
 
-@test "bats tdd-order selects tests/unit when tracked Bats specs live there" {
-    local real_dir workdir
-    real_dir="$(cd "$BATS_TEST_DIRNAME/.." && pwd)/setting/integrations/lefthook"
-    FRAGMENTS_DIR="$real_dir"
-    export FRAGMENTS_DIR
-    workdir="$(mktemp -d)"
-    git -C "$workdir" init -q
-    mkdir -p "$workdir/tests/unit"
-    touch "$workdir/tests/unit/example.bats"
-    git -C "$workdir" add tests/unit/example.bats
-    cd "$workdir"
-    FRAGMENTS="bats" bash "$SCRIPT"
-
-    grep -Fq 'git ls-files -- tests/unit/ | grep -qE '\''\.bats$'\'' && printf tests/unit || printf tests' "$out/lefthook.yml"
-    rm -rf "$workdir"
-}
-
-@test "bats tdd-order preserves an explicit spec directory override" {
+@test "bats tdd-order delegates the spec-dir selection to its runner" {
     local real_dir
     real_dir="$(cd "$BATS_TEST_DIRNAME/.." && pwd)/setting/integrations/lefthook"
     FRAGMENTS_DIR="$real_dir"
     export FRAGMENTS_DIR
     FRAGMENTS="bats" bash "$SCRIPT"
 
-    grep -Fq 'LEFTHOOK_TDD_SPEC_DIR="${LEFTHOOK_TDD_SPEC_DIR:-' "$out/lefthook.yml"
+    grep -Fq 'run: lefthook-tdd-order-bats-runner' "$out/lefthook.yml"
+    run ! grep -Fq 'git ls-files -- tests/unit/' "$out/lefthook.yml"
+}
+
+@test "bats tdd-order carries no spec-dir logic in the assembled hook" {
+    local real_dir
+    real_dir="$(cd "$BATS_TEST_DIRNAME/.." && pwd)/setting/integrations/lefthook"
+    FRAGMENTS_DIR="$real_dir"
+    export FRAGMENTS_DIR
+    FRAGMENTS="bats" bash "$SCRIPT"
+
+    run ! grep -Fq 'LEFTHOOK_TDD_SPEC_DIR=' "$out/lefthook.yml"
 }
 
 @test "no emitted consumer hook runs bash lib/" {
@@ -303,8 +298,9 @@ teardown() {
     grep -q 'brakeman:' "$out/lefthook.yml"
     grep -q 'bundle-audit:' "$out/lefthook.yml"
     grep -q 'unicode-lint:' "$out/lefthook.yml"
-    grep -Fq 'run: timeout ${LEFTHOOK_UNICODE_LINT_TIMEOUT:-90} lefthook-unicode-lint {staged_files}' \
+    grep -Fq 'run: lefthook-unicode-lint {staged_files}' \
         "$out/lefthook.yml"
+    grep -Fq 'timeout: 90s' "$out/lefthook.yml"
     grep -Fq "exclude: '\\.(gif|png|jpg|jpeg|ico|webp|bmp|tiff|pdf|woff2?|ttf|eot|mp[34]|wav|ogg|zip|gz|tar|iso)$'" "$out/lefthook.yml"
     grep -q 'bundle exec rspec' "$out/lefthook.yml"
     grep -q 'bundle exec rubocop --fail-fast --force-exclusion {staged_files}' \
@@ -749,7 +745,15 @@ teardown() {
     base="$BATS_TEST_DIRNAME/../setting/integrations/lefthook/base.yml"
     workflow="$BATS_TEST_DIRNAME/../.github/workflows/guardrails.yml"
 
-    hook_timeout="$(sed -n 's/.*LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-\([0-9]*\)}.*/\1/p' "$base" | sort -u)"
+    hook_timeout="$(awk '
+        /^    nix-flake-check:/ { in_check = 1; next }
+        in_check && /^    [a-z]/ { in_check = 0 }
+        in_check && /^      timeout:/ {
+            sub(/^ *timeout: /, "")
+            sub(/s$/, "")
+            print
+        }
+    ' "$base" | sort -u)"
     ci_timeout="$(sed -n '/flake-check-timeout:/,/^      [a-z]/p' "$workflow" |
         sed -n 's/^ *default: "\([0-9]*\)".*/\1/p' | head -1)"
 
@@ -762,10 +766,25 @@ teardown() {
 
 @test "the materialized lefthook.yml carries the same ceiling as its fragment" {
     local base materialized
-    base="$(sed -n 's/.*LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-\([0-9]*\)}.*/\1/p' \
-        "$BATS_TEST_DIRNAME/../setting/integrations/lefthook/base.yml" | sort -u)"
-    materialized="$(sed -n 's/.*LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-\([0-9]*\)}.*/\1/p' \
-        "$BATS_TEST_DIRNAME/../lefthook.yml" | sort -u)"
+    base="$(awk '
+        /^    nix-flake-check:/ { in_check = 1; next }
+        in_check && /^    [a-z]/ { in_check = 0 }
+        in_check && /^      timeout:/ {
+            sub(/^ *timeout: /, "")
+            sub(/s$/, "")
+            print
+        }
+    ' "$BATS_TEST_DIRNAME/../setting/integrations/lefthook/base.yml" | sort -u)"
+    materialized="$(awk '
+        /^    nix-flake-check:/ { in_check = 1; next }
+        in_check && /^    [a-z]/ { in_check = 0 }
+        in_check && /^      timeout:/ {
+            sub(/^ *timeout: /, "")
+            sub(/s$/, "")
+            print
+        }
+    ' "$BATS_TEST_DIRNAME/../lefthook.yml" | sort -u)"
+    [ -n "$base" ]
     [ "$base" = "$materialized" ]
 }
 
@@ -775,10 +794,42 @@ teardown() {
     materialized="$BATS_TEST_DIRNAME/../lefthook.yml"
 
     local fragment_parse fragment_unit materialized_parse materialized_unit
-    fragment_parse="$(sed -n 's/.*LEFTHOOK_BATS_PARSE_TIMEOUT:-\([0-9]*\)}.*/\1/p' "$fragment")"
-    fragment_unit="$(sed -n 's/.*LEFTHOOK_BATS_UNIT_TIMEOUT:-\([0-9]*\)}.*/\1/p' "$fragment")"
-    materialized_parse="$(sed -n 's/.*LEFTHOOK_BATS_PARSE_TIMEOUT:-\([0-9]*\)}.*/\1/p' "$materialized")"
-    materialized_unit="$(sed -n 's/.*LEFTHOOK_BATS_UNIT_TIMEOUT:-\([0-9]*\)}.*/\1/p' "$materialized")"
+    fragment_parse="$(awk '
+        /^    bats-parse:/ { in_cmd = 1; next }
+        in_cmd && /^    [a-z]/ { in_cmd = 0 }
+        in_cmd && /^      timeout:/ {
+            sub(/^ *timeout: /, "")
+            sub(/s$/, "")
+            print
+        }
+    ' "$fragment")"
+    fragment_unit="$(awk '
+        /^    bats-unit:/ { in_cmd = 1; next }
+        in_cmd && /^    [a-z]/ { in_cmd = 0 }
+        in_cmd && /^      timeout:/ {
+            sub(/^ *timeout: /, "")
+            sub(/s$/, "")
+            print
+        }
+    ' "$fragment")"
+    materialized_parse="$(awk '
+        /^    bats-parse:/ { in_cmd = 1; next }
+        in_cmd && /^    [a-z]/ { in_cmd = 0 }
+        in_cmd && /^      timeout:/ {
+            sub(/^ *timeout: /, "")
+            sub(/s$/, "")
+            print
+        }
+    ' "$materialized")"
+    materialized_unit="$(awk '
+        /^    bats-unit:/ { in_cmd = 1; next }
+        in_cmd && /^    [a-z]/ { in_cmd = 0 }
+        in_cmd && /^      timeout:/ {
+            sub(/^ *timeout: /, "")
+            sub(/s$/, "")
+            print
+        }
+    ' "$materialized")"
 
     [ "$fragment_parse" = 60 ]
     [ "$fragment_unit" = 900 ]
