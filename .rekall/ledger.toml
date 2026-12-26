@@ -1,5 +1,3 @@
-candidates = []
-
 [[extracted]]
 id = "4116dcd"
 src = "set/skills/gnu/sed.md"
