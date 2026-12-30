@@ -870,7 +870,7 @@ Public open-source release under MIT license (C5). Repo live at
   now produces a working `bin/sync-set` (V21/V23).
 - `--remove` of always-on (cross-cutting) categories now cleans stale
   `.claude/rules/<cat>.md` files. Previously only domain categories
-  under `.claude/skills/set/` were cleaned by the `rm -rf` step.
+  the `rm -rf` step cleaned under `.claude/skills/set/`.
 - CI: add missing words to `.narrow-language-shell.dic` (scoped,
   verbatim, mirror, broad, etc. from `lib/*.sh`, `set/lib/*.sh`,
   `tests/*.bats`) and `.narrow-language-markdown.dic` (reworked,
