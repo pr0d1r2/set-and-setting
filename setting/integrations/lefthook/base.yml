@@ -29,7 +29,8 @@ pre-commit:
       timeout: 30s
     nix-flake-check:
       glob: "*.nix"
-      run: timeout ${LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-600} nix flake check --option accept-flake-config false
+      run: nix flake check --option accept-flake-config false
+      timeout: 600s
     fragment-lint-output:
       glob: "*.{yml,yaml}"
       run: lefthook-fragment-lint-output {staged_files}
@@ -38,11 +39,16 @@ pre-commit:
       glob: "setting/integrations/lefthook/*.{yml,yaml}"
       run: lefthook-fragment-lint-timeout {staged_files}
       timeout: 30s
+    fragment-lint-logicless:
+      glob: "setting/integrations/lefthook/*.{yml,yaml}"
+      run: lefthook-fragment-lint-logicless {staged_files}
+      timeout: 30s
 
 pre-push:
   commands:
     linter-coverage:
-      run: timeout ${LEFTHOOK_LINTER_COVERAGE_FULL_TIMEOUT:-30} lefthook-linter-coverage-full
+      run: lefthook-linter-coverage-full
+      timeout: 30s
     nix-flake-check:
       # NO glob. `nix flake check` validates the WHOLE tree -- markdown, YAML,
       # shell, dictionaries, the emitted lefthook config -- so gating it on
@@ -51,7 +57,8 @@ pre-push:
       # the changes least likely to be suspected: a config edit, a doc, a
       # fragment. Pre-commit keeps the glob; this is the gate before the push,
       # and it costs what CI costs.
-      run: timeout ${LEFTHOOK_NIX_FLAKE_CHECK_TIMEOUT:-600} nix flake check --option accept-flake-config false
+      run: nix flake check --option accept-flake-config false
+      timeout: 600s
 
 commit-msg:
   commands:
